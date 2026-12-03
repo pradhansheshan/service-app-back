@@ -1,8 +1,13 @@
 package com.hs.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.hs.dto.BookServiceRequestDto;
@@ -72,6 +77,16 @@ public class BookService {
             newJcNumber = "JC-00001";
         }
         return newJcNumber;
+    }
+
+    public Page<ServiceHistory> getAllServiceHistory(int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+
+        Page<ServiceHistory> list = serviceHistoryRepository.findAll(pageable);
+
+        return list;
+
     }
 
 

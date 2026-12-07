@@ -17,6 +17,7 @@ import com.hs.dto.BookServiceResponseDto;
 import com.hs.dto.ChangeServiceStatusDto;
 import com.hs.dto.ChangeServiceStatusResponseDto;
 import com.hs.dto.Jobs;
+import com.hs.dto.PriceDto;
 import com.hs.entity.ListOfJobs;
 import com.hs.entity.ServiceAdvisor;
 import com.hs.entity.ServiceDetails;
@@ -132,10 +133,30 @@ public class BookService {
 
         String status = request.getStatus();
 
+        if(status.equals("PENDING")) {
+
+            response.setMessage("Service status cant be PENDING");
+            response.setJcNumber(request.getJcNumber());
+
+            return response;
+
+        }
+
+
         if(status.equals("WORK_IN_PROGRESS")) {
 
 
             ServiceHistory serviceHistory = serviceHistoryRepository.findByJcNumber(request.getJcNumber());
+
+            if(!serviceHistory.getStatus().equals("PENDING")) {
+
+                response.setMessage("To move Work in Progress, Service status has to be PENDING");
+                response.setJcNumber(request.getJcNumber());
+
+                return response;
+
+            }
+
 
             serviceHistory.setServiceAdvisor(request.getServiceAdvisor());
             serviceHistory.setStatus(request.getStatus());
@@ -151,6 +172,16 @@ public class BookService {
         else if(status.equals("REPAIR_COMPLETE")) {
 
             ServiceHistory serviceHistory = serviceHistoryRepository.findByJcNumber(request.getJcNumber());
+
+            if(!serviceHistory.getStatus().equals("WORK_IN_PROGRESS")) {
+
+                response.setMessage("To move to Repair Complete, Service status has to be WORK IN PROGRESS");
+                response.setJcNumber(request.getJcNumber());
+
+                return response;
+
+            }
+            
             serviceHistory.setStatus(request.getStatus());
             serviceHistoryRepository.save(serviceHistory);
 
@@ -166,12 +197,6 @@ public class BookService {
 
             }
 
-            // String fruits = ["apple", "banana", "kiwi"]
-
-            // for(String s : fruits)
-            // {
-            //      systout(s)
-            // }
 
 
             response.setMessage("Service moved to Repair Complete");
@@ -180,8 +205,56 @@ public class BookService {
             return response;
 
         }
+        else if(status.equals("DELIVERED")) {
+
+            ServiceHistory serviceHistory = serviceHistoryRepository.findByJcNumber(request.getJcNumber());
+
+            if(!serviceHistory.getStatus().equals("REPAIR_COMPLETE")) {
+
+                response.setMessage("To move to Delivered, Service status has to be REPAIR COMPLETE");
+                response.setJcNumber(request.getJcNumber());
+
+                return response;
+
+            }
+
+            serviceHistory.setStatus("DELIVERED");
+            serviceHistoryRepository.save(serviceHistory);
+
+            response.setJcNumber(request.getJcNumber());
+            response.setMessage("Status changed to deliverd");
+
+            return response;
+
+        }
 
         return null;
+
+
+    }
+
+
+    public PriceDto getTotalPrice(ChangeServiceStatusDto request) {
+
+        Integer price = serviceDetailsRepository.getTotalPriceOfService(request.getJcNumber());
+
+
+        PriceDto response = new PriceDto();
+
+        if(price != null) {
+
+            response.setPrice(price);
+            response.setMessage("Price Fetched Successfully");
+
+        }
+        else {
+
+            response.setPrice(0);
+            response.setMessage("Service not completed yet");
+
+        }
+
+        return response;
 
 
     }

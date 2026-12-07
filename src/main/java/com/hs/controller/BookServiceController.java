@@ -15,6 +15,7 @@ import com.hs.dto.BookServiceResponseDto;
 import com.hs.dto.ChangeServiceStatusDto;
 import com.hs.dto.ChangeServiceStatusResponseDto;
 import com.hs.dto.PageDto;
+import com.hs.dto.PriceDto;
 import com.hs.entity.ListOfJobs;
 import com.hs.entity.ServiceAdvisor;
 import com.hs.entity.ServiceHistory;
@@ -59,6 +60,13 @@ public class BookServiceController {
     @PostMapping("/getAllJobs")
     public List<ListOfJobs> getAllJobs() {
         return bookService.getAllJobs();
+    }
+
+    @PostMapping("/getTotalPrice")
+    public PriceDto getTotalPrice(@RequestBody ChangeServiceStatusDto request) {
+
+        return  bookService.getTotalPrice(request);
+
     }
 
 }

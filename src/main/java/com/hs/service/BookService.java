@@ -9,11 +9,22 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.hs.dto.BookServiceRequestDto;
 import com.hs.dto.BookServiceResponseDto;
+import com.hs.dto.ChangeServiceStatusDto;
+import com.hs.dto.ChangeServiceStatusResponseDto;
+import com.hs.dto.Jobs;
+import com.hs.entity.ListOfJobs;
+import com.hs.entity.ServiceAdvisor;
+import com.hs.entity.ServiceDetails;
 import com.hs.entity.ServiceHistory;
 import com.hs.entity.UserDetails;
+import com.hs.repository.ListOfJobsRepository;
+import com.hs.repository.ServiceAdvisorRepository;
+import com.hs.repository.ServiceDetailsRepository;
 import com.hs.repository.ServiceHistoryRepository;
 import com.hs.repository.UserDetailsRepository;
 
@@ -25,6 +36,16 @@ public class BookService {
 
     @Autowired 
     UserDetailsRepository userDetailsRepository;
+
+    @Autowired 
+    ServiceAdvisorRepository serviceAdvisorRepository;
+
+    @Autowired 
+    ListOfJobsRepository listOfJobsRepository;
+
+    @Autowired 
+    ServiceDetailsRepository serviceDetailsRepository;
+
 
     public BookServiceResponseDto saveNewService(BookServiceRequestDto request) {
 
@@ -88,6 +109,83 @@ public class BookService {
         return list;
 
     }
+
+    public List<ServiceAdvisor> getAllAdvisors() {
+
+        List<ServiceAdvisor> advisors = serviceAdvisorRepository.findAll();
+
+        return advisors;
+
+    }
+
+    public List<ListOfJobs> getAllJobs() {
+
+        List<ListOfJobs> listOfJobs = listOfJobsRepository.findAll();
+
+        return listOfJobs;
+
+    }
+
+    public ChangeServiceStatusResponseDto changeServiceStatus(ChangeServiceStatusDto request) {
+
+        ChangeServiceStatusResponseDto response = new ChangeServiceStatusResponseDto();
+
+        String status = request.getStatus();
+
+        if(status.equals("WORK_IN_PROGRESS")) {
+
+
+            ServiceHistory serviceHistory = serviceHistoryRepository.findByJcNumber(request.getJcNumber());
+
+            serviceHistory.setServiceAdvisor(request.getServiceAdvisor());
+            serviceHistory.setStatus(request.getStatus());
+
+            serviceHistoryRepository.save(serviceHistory);
+
+            response.setMessage("Service moved to work in progress");
+            response.setJcNumber(request.getJcNumber());
+
+            return response;
+
+        }
+        else if(status.equals("REPAIR_COMPLETE")) {
+
+            ServiceHistory serviceHistory = serviceHistoryRepository.findByJcNumber(request.getJcNumber());
+            serviceHistory.setStatus(request.getStatus());
+            serviceHistoryRepository.save(serviceHistory);
+
+            for(Jobs jobs : request.getJobsData() ) {
+
+                ServiceDetails serviceDetails = new ServiceDetails();
+                
+                serviceDetails.setJcNumber(request.getJcNumber());
+                serviceDetails.setJob(jobs.getJob());
+                serviceDetails.setPrice(jobs.getPrice());
+                
+                serviceDetailsRepository.save(serviceDetails);
+
+            }
+
+            // String fruits = ["apple", "banana", "kiwi"]
+
+            // for(String s : fruits)
+            // {
+            //      systout(s)
+            // }
+
+
+            response.setMessage("Service moved to Repair Complete");
+            response.setJcNumber(request.getJcNumber());
+
+            return response;
+
+        }
+
+        return null;
+
+
+    }
+
 
 
 

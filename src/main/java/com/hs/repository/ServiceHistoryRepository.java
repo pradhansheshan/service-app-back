@@ -9,4 +9,6 @@ public interface ServiceHistoryRepository extends JpaRepository<ServiceHistory, 
     @Query(value = "select jc_number from service_history order by id desc limit 1", nativeQuery = true)
     String findLastJcNumber();
 
+    ServiceHistory findByJcNumber(String jcNumber);
+
 }
